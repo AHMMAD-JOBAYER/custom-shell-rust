@@ -7,6 +7,9 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::env; // For creating temp file path
 
+mod control;
+use control::ControlParser;
+
 // Define command-line arguments
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
@@ -64,6 +67,7 @@ fn transpile_script(input_path: &PathBuf, command_map: &HashMap<String, String>)
     let reader = io::BufReader::new(file);
     let mut bash_script = String::new();
     let mut errors_found = false;
+    let mut control_parser = ControlParser::new();
 
     for (line_num, line_result) in reader.lines().enumerate() {
         let line = line_result?;
@@ -74,34 +78,9 @@ fn transpile_script(input_path: &PathBuf, command_map: &HashMap<String, String>)
             continue;
         }
 
-        // Split into keyword and arguments
-        let mut parts = trimmed_line.splitn(2, char::is_whitespace);
-        let bangla_keyword = match parts.next() {
-            Some(kw) => kw,
-            None => continue, // Should not happen with non-empty lines, but safe to skip
-        };
-        let args_part = parts.next().unwrap_or("").trim_start();
-
-        // Translate keyword
-        match command_map.get(bangla_keyword) {
-            Some(bash_command) => {
-                // Check for disallowed commands (currently none explicitly mapped, but good practice)
-                // if bash_command == "cd" { // Example if we had a mapping for cd
-                //     eprintln!("Error on line {}: The '{}' command ('{}') is not supported in scripts.", line_num + 1, bangla_keyword, bash_command);
-                //     errors_found = true;
-                //     continue;
-                // }
-                bash_script.push_str(bash_command);
-                if !args_part.is_empty() {
-                    bash_script.push(' ');
-                    bash_script.push_str(args_part);
-                }
-                bash_script.push('\n');
-            }
-            None => {
-                eprintln!("Error on line {}: Unknown command '{}'", line_num + 1, bangla_keyword);
-                errors_found = true;
-            }
+        // Parse line using control parser
+        if let Some(bash_line) = control_parser.parse_line(trimmed_line, command_map) {
+            bash_script.push_str(&bash_line);
         }
     }
 
