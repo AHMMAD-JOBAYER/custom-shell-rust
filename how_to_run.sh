@@ -1,0 +1,1 @@
+./bbash/target/debug/bbash --map-file bbash/commands.json test_control_new.bb

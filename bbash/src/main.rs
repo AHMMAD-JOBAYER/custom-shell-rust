@@ -66,10 +66,10 @@ fn transpile_script(input_path: &PathBuf, command_map: &HashMap<String, String>)
     let file = File::open(input_path)?;
     let reader = io::BufReader::new(file);
     let mut bash_script = String::new();
-    let mut errors_found = false;
+    let errors_found = false; // Removed mut
     let mut control_parser = ControlParser::new();
 
-    for (line_num, line_result) in reader.lines().enumerate() {
+    for (_line_num, line_result) in reader.lines().enumerate() { // Added underscore
         let line = line_result?;
         let trimmed_line = line.trim();
 
@@ -80,6 +80,7 @@ fn transpile_script(input_path: &PathBuf, command_map: &HashMap<String, String>)
 
         // Parse line using control parser
         if let Some(bash_line) = control_parser.parse_line(trimmed_line, command_map) {
+            // Append the result directly (parse_line now handles newlines)
             bash_script.push_str(&bash_line);
         }
     }
@@ -115,7 +116,7 @@ fn execute_bash_script(script_content: &str) -> io::Result<()> {
     println!("--- Script Finished (Exit Code: {}) ---", status.code().unwrap_or(-1));
 
     // Clean up the temporary file
-    fs::remove_file(&temp_file_path)?;
+    // fs::remove_file(&temp_file_path)?;
 
     if !status.success() {
         Err(io::Error::new(io::ErrorKind::Other, "Script execution failed"))
