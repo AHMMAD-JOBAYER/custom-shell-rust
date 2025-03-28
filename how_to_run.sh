@@ -1,1 +1,2 @@
-./bbash/target/debug/bbash --map-file bbash/commands.json test_control_new.bb
+# this will run test_bangla_var.bb file
+cd bbash && cargo build && ./target/debug/bbash ../test_bangla_var.bb

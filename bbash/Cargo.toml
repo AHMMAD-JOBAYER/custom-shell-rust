@@ -4,7 +4,10 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
+unicode-ident = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 clap = { version = "4.0", features = ["derive"] }
 rand = "0.8"
+regex = "1" # For parsing variables within strings
+lazy_static = "1.4" # For compiling regex once

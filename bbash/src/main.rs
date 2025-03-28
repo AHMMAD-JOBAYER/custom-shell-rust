@@ -3,9 +3,9 @@ use serde_json;
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{self, BufRead, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf}; // Import Path
 use std::process::{Command, Stdio};
-use std::env; // For creating temp file path
+use std::env; // For executable path and temp file path
 
 mod control;
 use control::ControlParser;
@@ -23,13 +23,45 @@ struct Args {
 }
 
 fn main() -> io::Result<()> {
-    let args = Args::parse();
+    let args = Args::parse(); // Make args mutable
+
+    // --- Determine the correct path for commands.json ---
+    let map_path_to_load = if args.map_file.exists() {
+        // If the provided path (default or user-specified) exists relative to CWD, use it.
+        args.map_file.clone()
+    } else {
+        // Otherwise, try to find commands.json next to the executable.
+        match env::current_exe() {
+            Ok(exe_path) => {
+                if let Some(exe_dir) = exe_path.parent() {
+                    let default_map_name = Path::new("commands.json"); // Use the default name
+                    let path_near_exe = exe_dir.join(default_map_name);
+                    if path_near_exe.exists() {
+                        // Found it near the executable, use this path.
+                        path_near_exe
+                    } else {
+                        // Didn't find it near exe either, stick with the original path
+                        // load_command_map will likely fail, but we report the original path.
+                        args.map_file.clone()
+                    }
+                } else {
+                    // Couldn't get executable directory, stick with original path.
+                    args.map_file.clone()
+                }
+            }
+            Err(_) => {
+                // Couldn't get executable path, stick with original path.
+                args.map_file.clone()
+            }
+        }
+    };
+
 
     // --- 1. Load Command Mapping ---
-    let command_map: HashMap<String, String> = match load_command_map(&args.map_file) {
+    let command_map: HashMap<String, String> = match load_command_map(&map_path_to_load) {
         Ok(map) => map,
         Err(e) => {
-            eprintln!("Error loading command map '{}': {}", args.map_file.display(), e);
+            eprintln!("Error loading command map '{}': {}", map_path_to_load.display(), e);
             return Err(io::Error::new(io::ErrorKind::InvalidData, "Failed to load command map"));
         }
     };

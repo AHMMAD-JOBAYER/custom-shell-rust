@@ -1,0 +1,3 @@
+--- Executing Script ---
+Testing for loop with Bangla variable...
+--- Script Finished (Exit Code: 2) ---
