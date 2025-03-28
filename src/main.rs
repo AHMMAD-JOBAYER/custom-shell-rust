@@ -20,6 +20,10 @@ struct Args {
     /// Optional path to the commands mapping JSON file
     #[arg(short, long, default_value = "commands.json")]
     map_file: PathBuf,
+
+    /// Only transpile the script and print to stdout, do not execute
+    #[arg(short = 't', long)]
+    transpile_only: bool,
 }
 
 fn main() -> io::Result<()> {
@@ -77,11 +81,19 @@ fn main() -> io::Result<()> {
 
     if bash_script_content.is_empty() {
         println!("Input script is empty or contains only comments. Nothing to execute.");
+        println!("Input script is empty or contains only comments. Nothing to execute.");
         return Ok(());
     }
 
-    // --- 3. Create and Execute Temporary Bash Script ---
-    execute_bash_script(&bash_script_content)?;
+    // --- 3. Decide whether to execute or just print ---
+    let args = Args::parse(); // Re-parse args here to access transpile_only
+    if args.transpile_only {
+        // Print the transpiled script directly to stdout
+        print!("{}", bash_script_content); // Use print! to avoid extra newline
+    } else {
+        // Execute the script using the existing function
+        execute_bash_script(&bash_script_content)?;
+    }
 
     Ok(())
 }
@@ -127,8 +139,8 @@ fn transpile_script(input_path: &PathBuf, command_map: &HashMap<String, String>)
 // Function to execute the generated Bash script
 fn execute_bash_script(script_content: &str) -> io::Result<()> {
     // Create a temporary file path
-    let temp_dir = env::temp_dir();
-    let temp_file_path = temp_dir.join(format!("bbash_temp_{}.sh", rand::random::<u32>()));
+    let temp_dir = env::current_dir().expect("current directory does not exist!");
+    let temp_file_path = temp_dir.join(format!("bbash_temp_test.sh"));
 
     // Write the script content to the temporary file
     { // Scope to ensure file is closed before execution

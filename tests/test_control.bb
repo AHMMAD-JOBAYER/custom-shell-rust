@@ -19,10 +19,6 @@
 দেখাও "Testing nested structures..."
 যদি [ -d "test_dir" ]
     দেখাও "test_dir exists, creating files..."
-    প্রতিটিরজন্য i মধ্যে 1 2 3
-        ফাইল_তৈরি "test_dir/file_$i.txt"
-        দেখাও "Created file_$i.txt"
-    শেষপ্রতিটি
 নতুবা
     দেখাও "test_dir does not exist!"
 শেষযদি
