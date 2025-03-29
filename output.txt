@@ -1,0 +1,20 @@
+--- Executing Script ---
+বাংলা ব্যাশ টেস্ট!
+total 100
+-rw-r--r-- 1 algec algec 10331 Mar 29 06:44 Cargo.lock
+-rw-r--r-- 1 algec algec   209 Mar 29 06:44 Cargo.toml
+-rw-r--r-- 1 algec algec  3877 Mar 27 23:48 README.md
+-rw-r--r-- 1 algec algec   343 Mar 29 07:19 bbash_temp_test.sh
+-rw-r--r-- 1 algec algec   350 Mar 29 06:44 commands.json
+-rwxr-xr-x 1 algec algec   241 Mar 29 07:13 how_to_run.sh
+-rw-r--r-- 1 algec algec    74 Mar 29 07:40 output.txt
+-rw-r--r-- 1 algec algec 39995 Mar 28 22:57 presentation.pptx
+-rw-r--r-- 1 algec algec  4515 Mar 28 22:56 presentation_content.md
+drwxr-xr-x 2 algec algec  4096 Mar 29 06:44 src
+drwxr-xr-x 3 algec algec  4096 Mar 28 21:53 target
+drwxr-xr-x 2 algec algec  4096 Mar 29 07:40 test_dir
+drwxr-xr-x 2 algec algec  4096 Mar 29 07:38 test_files
+copied_file.txt
+my_file.txt
+/home/algec/my_documnets/os_projects/custom_shell_rust
+--- Script Finished (Exit Code: 0) ---
