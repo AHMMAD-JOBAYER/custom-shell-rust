@@ -1,83 +1,193 @@
-# Custom Rust Shell (bbash)
+# bbash — Bangla Shell Transpiler
 
-This project implements a custom shell named `bbash` using Rust.
+**bbash** is a Rust-based transpiler that lets you write shell scripts in Bangla (Bengali) and executes them as standard Bash. It maps Bangla keywords to Bash commands and control structures, handles variable interpolation, and supports nested `if`/`else` and `for` loops.
 
-## Setup
+---
 
-1.  **Install Rust:** If you don't have Rust installed, follow the instructions on the [official Rust website](https://www.rust-lang.org/tools/install).
-2.  **Clone the repository:** If you haven't already, clone the project repository.
-    ```bash
-    git clone <repository-url> # Replace <repository-url> with the actual URL
-    cd custom_shell_rust
-    ```
-3.  **Build the project:** Navigate to the `bbash` directory and build the project using Cargo, the Rust build tool and package manager.
-    ```bash
-    cd bbash
-    cargo build
-    ```
-    This command compiles the source code and places the executable in the `target/debug/` directory within `bbash`.
+## Features
 
-## Working on the Project
+| Category | Support |
+|----------|---------|
+| **Commands** | `দেখাও` → `echo`, `লিস্ট` → `ls`, `ফোল্ডার_তৈরি` → `mkdir`, `ফাইল_তৈরি` → `touch`, `মুছে_ফেল` → `rm`, `সরান` → `mv`, `কপি` → `cp`, `ফোল্ডার_খোলা` → `cd`, `বর্তমান_ফোল্ডার` → `pwd`, `দেখাও_ফাইল` → `cat`, `খোঁজ` → `grep` |
+| **Control flow** | `যদি … তাহলে … নতুবা … শেষযদি` (if/then/else/fi), `প্রতিটিরজন্য var মধ্যে … শেষপ্রতিটি` (for loop) |
+| **Variables** | Assignment (`সংখ্যা = ১০`), interpolation (`$সংখ্যা`), automatic Bangla→Latin numeral conversion (`১২৩` → `123`) |
+| **Nesting** | Arbitrary nesting of `if`/`else` and `for` blocks |
+| **Transpile-only mode** | Output the generated Bash without executing (`-t`/`--transpile-only`) |
 
-The core logic of the shell resides in the `bbash/src` directory, primarily in `main.rs`. You can modify this file or add new Rust modules (`.rs` files) within `bbash/src` to extend functionality.
+---
 
-Configuration for custom commands might be found in `bbash/commands.json`.
-
-## Testing Changes
-
-To test your changes interactively, run the shell directly from the `bbash` directory using Cargo:
+## Quick Start
 
 ```bash
-cd bbash # Ensure you are in the bbash directory
-cargo run
+# 1. Build
+cargo build --release
+
+# 2. Run a script
+./target/release/bbash tests/test_control.bb
+
+# 3. Transpile only (prints Bash to stdout)
+./target/release/bbash -t tests/test_control.bb
 ```
 
-This command compiles (if necessary) and executes the latest version of your code, allowing you to test the shell's behavior in real-time.
+### Example script (`example.bb`)
 
-*Optional: If unit or integration tests are added later (typically in a `tests` directory or within the source files using `#[test]`), you can run them using:*
+```bangla
+# variable assignment (Bangla numerals auto-converted)
+সংখ্যা = ১০
+
+# if / else with comparison operators
+যদি $সংখ্যা > ৫ তাহলে
+  দেখাও "সংখ্যা ৫ এর চেয়ে বড়"
+  # nested for loop
+  প্রতিটিরজন্য আইটেম মধ্যে ১ ২ ৩
+    দেখাও "আইটেম: $আইটেম"
+    যদি $আইটেম == ২ তাহলে
+      দেখাও "আইটেমটি ২!"
+    শেষযদি
+  শেষপ্রতিটি
+নতুবা
+  দেখাও "সংখ্যা ৫ বা তার কম"
+শেষযদি
+
+দেখাও "সমাপ্ত"
+```
+
+Run it:
+
 ```bash
+./target/release/bbash example.bb
+```
+
+Output:
+
+```
+সংখ্যা ৫ এর চেয়ে বড়
+আইটেম: 1
+আইটেম: ২
+আইটেমটি ২!
+আইটেম: ৩
+সমাপ্ত
+```
+
+---
+
+## Command Reference
+
+| Bangla keyword | Bash equivalent |
+|----------------|-----------------|
+| `দেখাও` | `echo` |
+| `লিস্ট` | `ls` |
+| `ফোল্ডার_তৈরি` | `mkdir` |
+| `ফাইল_তৈরি` | `touch` |
+| `মুছে_ফেল` | `rm` |
+| `সরান` | `mv` |
+| `কপি` | `cp` |
+| `ফোল্ডার_খোলা` | `cd` |
+| `বর্তমান_ফোল্ডার` | `pwd` |
+| `দেখাও_ফাইল` | `cat` |
+| `খোঁজ` | `grep` |
+
+### Control structures
+
+```
+যদি <condition> তাহলে
+    <commands>
+নতুবা
+    <commands>
+শেষযদি
+
+প্রতিটিরজন্য <var> মধ্যে <values...>
+    <commands>
+শেষপ্রতিটি
+```
+
+Supported comparisons inside `যদি`: `==`, `!=`, `>`, `<`, `>=`, `<=` (mapped to Bash `-eq`, `-ne`, `-gt`, `-lt`, `-ge`, `-le`).
+
+---
+
+## Configuration
+
+Command mappings live in **`commands.json`** (copied next to the binary at runtime). Edit it to add/rename commands.
+
+```json
+{
+  "দেখাও": "echo",
+  "লিস্ট": "ls",
+  "...": "..."
+}
+```
+
+---
+
+## CLI Options
+
+```
+bbash [OPTIONS] <INPUT_FILE>
+
+Arguments:
+  <INPUT_FILE>     Path to the .bb script
+
+Options:
+  -m, --map-file <PATH>       Path to commands.json (default: commands.json next to binary)
+  -t, --transpile-only        Print generated Bash to stdout instead of executing
+  -h, --help                  Print help
+  -V, --version               Print version
+```
+
+---
+
+## Project Layout
+
+```
+bbash/
+├── Cargo.toml
+├── commands.json          # command mappings (copied to target/ at build)
+├── src/
+│   ├── main.rs            # CLI, transpile + execute pipeline
+│   └── control.rs         # parser for if/for, variable handling, numeral conversion
+├── tests/
+│   ├── test.bb
+│   ├── test_control.bb
+│   ├── test_nested.bb
+│   └── test_bangla_var.bb
+└── target/
+    └── release/bbash      # built binary
+```
+
+---
+
+## Development
+
+```bash
+# Run tests
 cargo test
+
+# Run with a test script during development
+cargo run -- tests/test_control.bb
 ```
 
-## Contributing (Git & GitHub Workflow)
+### Adding a new command
 
-We use a standard GitHub workflow involving Pull Requests (PRs) to manage contributions. This ensures code quality and collaboration. If you are new to this process, follow these steps:
+1. Add the mapping to `commands.json`.
+2. Rebuild (`cargo build`).
+3. Use the Bangla keyword in your `.bb` scripts.
 
-1.  **Create a New Branch:** Always work on a separate branch, not directly on `main`. Start from an up-to-date `main` branch.
-    ```bash
-    # Make sure you are on the main branch
-    git checkout main
+---
 
-    # Pull the latest changes from the remote repository (usually 'origin')
-    git pull origin main
+## Requirements
 
-    # Create a new branch for your feature or fix and switch to it
-    git checkout -b your-descriptive-branch-name
-    # (e.g., feature/add-history, fix/parsing-error)
-    ```
-2.  **Make Your Changes:** Edit the code in the `bbash/src` directory or other relevant files.
-3.  **Stage and Commit:** Add your modified files to the staging area and commit them with a clear, concise message explaining the purpose of the changes.
-    ```bash
-    # Add specific files
-    git add bbash/src/main.rs
+- **Rust** 1.70+ (2021 edition)
+- **Bash** (for executing transpiled scripts)
 
-    # Or add all changes in the current directory and subdirectories
-    git add .
+Dependencies (see `Cargo.toml`):
+- `clap` — CLI parsing
+- `serde` / `serde_json` — command map loading
+- `regex` / `lazy_static` — variable interpolation & numeral conversion
+- `unicode-ident` — identifier validation
+- `rand` — (unused currently, reserved)
 
-    # Commit the staged changes
-    git commit -m "feat: Add basic command history feature"
-    # (Try to follow conventional commit message formats if possible)
-    ```
-4.  **Push Your Branch:** Upload your local branch and its commits to the remote GitHub repository.
-    ```bash
-    git push origin your-descriptive-branch-name
-    ```
-5.  **Create a Pull Request (PR):**
-    *   Go to the project's repository page on GitHub.
-    *   You should see a notification suggesting you create a Pull Request from your recently pushed branch. Click the "Compare & pull request" button.
-    *   Review your changes shown in the diff.
-    *   Write a clear title and description for your PR, explaining what it does and why.
-    *   Click "Create pull request".
-6.  **Review and Merge:** Project maintainers will review your PR. They might provide feedback or request changes. Discuss any feedback and make necessary updates by committing and pushing to the *same branch*. Once the PR is approved, a maintainer will merge it into the `main` branch.
+---
 
-**Important:** Please **do not** push changes directly to the `main` branch. All changes should go through the Pull Request process.
+## License
+
+MIT — do whatever you want, just keep the notice.
